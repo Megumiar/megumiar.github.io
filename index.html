@@ -5,25 +5,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light" />
   <meta name="theme-color" content="#f7f6f2" />
+  <script>document.documentElement.classList.add("js");</script>
 
-  <title>AnythingBecomeZelo's Room — a small corner on the internet</title>
+  <title>Anything Become Zelo's Room — a small corner on the internet</title>
   <meta
     name="description"
-    content="AnythingBecomeZelo 的个人主页：关于、喜欢的东西、示例地图、近况与联系方式。一个安静的小小互联网角落。"
+    content="Anything Become Zelo 的个人主页：关于、喜欢的东西、灵感、书单、访问者地图、近况与联系方式。一个安静的小小互联网角落。"
   />
-  <meta name="author" content="AnythingBecomeZelo" />
+  <meta name="author" content="Anything Become Zelo" />
   <meta name="robots" content="index, follow" />
 
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="zh_CN" />
-  <meta property="og:site_name" content="AnythingBecomeZelo's Room" />
-  <meta property="og:title" content="AnythingBecomeZelo's Room — a small corner on the internet" />
+  <meta property="og:site_name" content="Anything Become Zelo's Room" />
+  <meta property="og:title" content="Anything Become Zelo's Room — a small corner on the internet" />
   <meta
     property="og:description"
-    content="关于、喜欢的东西、示例地图、近况与联系方式。一个安静的小小互联网角落。"
+    content="关于、喜欢的东西、灵感、书单、访问者地图、近况与联系方式。一个安静的小小互联网角落。"
   />
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="AnythingBecomeZelo's Room" />
+  <meta name="twitter:title" content="Anything Become Zelo's Room" />
   <meta
     name="twitter:description"
     content="一个安静的小小互联网角落。"
@@ -43,22 +44,40 @@
 <body>
   <a class="skip-link" href="#content">跳到主要内容</a>
 
-  <aside class="sidebar" aria-label="站点导航">
+  <aside class="sidebar" aria-label="站点导航" data-sidebar>
     <div class="brand">
-      <a class="site-title" href="#home">Anything<wbr>Become<wbr>Zelo</a>
+      <a class="site-title" href="#home" data-view-link>Anything<br />
+        Become Zelo</a>
+
+      <button
+        class="menu-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="site-menu"
+        data-menu-toggle
+      >
+        <span data-menu-label>Menu</span>
+        <span class="menu-icon" aria-hidden="true">
+          <span></span>
+          <span></span>
+        </span>
+      </button>
+
       <p class="site-subtitle">a small corner on the internet</p>
     </div>
 
-    <nav class="site-nav" aria-label="页面目录">
+    <nav class="site-nav" id="site-menu" aria-label="页面目录">
       <p class="nav-title">Contents</p>
 
       <ul class="nav-list">
-        <li><a href="#home" class="active" aria-current="location">Home</a></li>
-        <li><a href="#about">About</a></li>
-        <li><a href="#favorites">Favorites</a></li>
-        <li><a href="#places">Places</a></li>
-        <li><a href="#now">Now</a></li>
-        <li><a href="#contact">Contact</a></li>
+        <li><a href="#home" class="active" aria-current="page" data-view-link>Home</a></li>
+        <li><a href="#about" data-view-link>About</a></li>
+        <li><a href="#favorites" data-view-link>Favorites</a></li>
+        <li><a href="#inspiration" data-view-link>Inspiration</a></li>
+        <li><a href="#booklist" data-view-link>Booklist</a></li>
+        <li><a href="#map" data-view-link>Map</a></li>
+        <li><a href="#now" data-view-link>Now</a></li>
+        <li><a href="#contact" data-view-link>Contact</a></li>
       </ul>
     </nav>
 
@@ -68,15 +87,22 @@
     </div>
   </aside>
 
-  <main class="main" id="content">
-    <section class="hero" id="home" aria-labelledby="home-title">
+  <main class="main" id="content" tabindex="-1">
+    <p class="sr-only" aria-live="polite" data-view-status></p>
+
+    <section
+      class="hero view is-active"
+      id="home"
+      aria-labelledby="home-title"
+      data-view-title="Home"
+    >
       <div class="hero-text">
         <p class="hello">Hello, I'm</p>
 
-        <h1 id="home-title">Anything<br />BecomeZelo</h1>
+        <h1 id="home-title">Anything<br />Become Zelo</h1>
 
         <p class="intro">
-          这里是 AnythingBecomeZelo 的小小互联网角落。
+          这里是 Anything Become Zelo 的小小互联网角落。
           我会在这里记录生活、学习、喜欢的作品，
           以及一些偶尔冒出来的想法。
         </p>
@@ -92,7 +118,7 @@
         <img
           class="avatar"
           src="avatar.jpg"
-          alt="AnythingBecomeZelo 的头像"
+          alt="Anything Become Zelo 的头像"
           width="380"
           height="380"
           decoding="async"
@@ -105,13 +131,18 @@
       </div>
     </section>
 
-    <section class="section" id="about" aria-labelledby="about-title">
+    <section
+      class="section view"
+      id="about"
+      aria-labelledby="about-title"
+      data-view-title="About"
+    >
       <p class="section-label">01 / About</p>
 
       <h2 id="about-title">关于我</h2>
 
       <p>
-        嗨，我是 AnythingBecomeZelo。这是我的个人小屋，不一定总是井井有条，
+        嗨，我是 Anything Become Zelo。这是我的个人小屋，不一定总是井井有条，
         但会慢慢放下一些我觉得有趣的东西。
       </p>
 
@@ -126,7 +157,12 @@
       </div>
     </section>
 
-    <section class="section" id="favorites" aria-labelledby="favorites-title">
+    <section
+      class="section view"
+      id="favorites"
+      aria-labelledby="favorites-title"
+      data-view-title="Favorites"
+    >
       <p class="section-label">02 / Favorites</p>
 
       <h2 id="favorites-title">喜欢的东西</h2>
@@ -170,57 +206,120 @@
       </div>
     </section>
 
-    <section class="section section--places" id="places" aria-labelledby="places-title">
-      <p class="section-label">03 / Places</p>
+    <section
+      class="section view"
+      id="inspiration"
+      aria-labelledby="inspiration-title"
+      data-view-title="Inspiration"
+    >
+      <p class="section-label">03 / Inspiration</p>
 
-      <h2 id="places-title">地图上的小地点</h2>
+      <h2 id="inspiration-title">灵感</h2>
 
       <p>
-        下面是一组用于演示地图功能的地点，全部标注为示例，
-        <strong>不是我的旅行记录</strong>。你可以把它们替换成自己的地点。
+        把偶然看到、后来还会想起的东西放在这里。
+        现在先留一个空位，之后慢慢补上。
+      </p>
+
+      <div class="empty-collection">
+        <p class="collection-kicker">Collected slowly</p>
+        <h3>还在慢慢收集</h3>
+        <p>
+          这里可以放一张图、一段文字、一首歌，
+          或者一个突然冒出来、还来不及整理的念头。
+        </p>
+
+        <div class="tag-list" aria-label="灵感占位分类">
+          <span class="tag">Images</span>
+          <span class="tag">Words</span>
+          <span class="tag">Sounds</span>
+          <span class="tag">Sparks</span>
+        </div>
+      </div>
+    </section>
+
+    <section
+      class="section view"
+      id="booklist"
+      aria-labelledby="booklist-title"
+      data-view-title="Booklist"
+    >
+      <p class="section-label">04 / Booklist</p>
+
+      <h2 id="booklist-title">书单</h2>
+
+      <p>
+        读过的、在读的、想读的书，之后会在这里排成一张安静的书架。
+      </p>
+
+      <div class="empty-collection empty-collection--shelf">
+        <p class="collection-kicker">The shelf</p>
+        <h3>书架还在整理中</h3>
+        <p>
+          之后可以按「想读 / 在读 / 读完」记录书名和短评。
+          这里先不放示例书单，留给你自己来填。
+        </p>
+
+        <div class="shelf-deco" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+      </div>
+    </section>
+
+    <section
+      class="section view"
+      id="map"
+      aria-labelledby="map-title"
+      data-view-title="Map"
+    >
+      <p class="section-label">05 / Map</p>
+
+      <h2 id="map-title">来访地图</h2>
+
+      <p>
+        这里只显示一个位置：正在浏览此页面的你。
+        位置由 IP 粗略推断，不代表精确地址，也不是旅行记录。
       </p>
 
       <div class="map-panel" data-map-panel>
         <div class="map-toolbar">
           <p class="map-toolbar-label">
             <span class="status-dot" aria-hidden="true"></span>
-            Interactive sample map
+            Visitor map
           </p>
-          <p class="map-readout" data-map-readout>点击标记查看坐标</p>
+          <p class="map-readout" data-map-readout aria-live="polite">等待定位</p>
         </div>
 
         <p class="map-help">
-          拖动地图浏览；用右上角的 + / − 或双指缩放；点击标记可查看地点详情。
+          地图与 IP 查询只在打开本栏目时进行。拖动可浏览周边；
+          用右上角的 + / − 或双指缩放。
         </p>
 
         <div class="map-frame">
           <div
-            id="map"
+            id="visitor-map"
             class="map"
             role="region"
-            aria-label="示例地点交互地图"
+            aria-label="访问者 IP 大致位置地图"
           ></div>
-          <p class="map-loading" data-map-loading>正在载入地图…</p>
+          <p class="map-loading" data-map-loading>正在获取访问者位置…</p>
 
           <div class="map-fallback" data-map-fallback hidden>
-            <p class="map-fallback-title">地图组件没有加载出来</p>
-            <p>
-              页面其他内容不受影响。你仍然可以在下方阅读全部示例地点，
-              或前往
-              <a
-                href="https://www.openstreetmap.org/"
-                target="_blank"
-                rel="noopener noreferrer"
-              >OpenStreetMap</a>
-              查看地图。
+            <p class="map-fallback-title" data-map-fallback-title>暂时无法获取位置</p>
+            <p data-map-fallback-text>
+              IP 定位服务没有响应。页面其他内容不受影响，可以稍后再试。
             </p>
+            <button class="map-retry" type="button" data-location-retry>
+              重新定位
+            </button>
           </div>
         </div>
 
         <noscript>
           <p class="map-noscript">
-            地图与交互地点列表需要 JavaScript 才能显示。页面其他内容仍可正常阅读；
-            地点数据位于 <code>assets/js/places.js</code>。
+            地图与 IP 定位需要 JavaScript 才能显示。页面其他内容仍可正常阅读。
           </p>
         </noscript>
 
@@ -232,64 +331,43 @@
           hidden
         >
           <p data-map-notice-text>
-            地图底图暂时没有加载出来。地点标记和下方列表仍然可用。
+            地图底图暂时没有加载出来。你的位置标记仍然可用，也可以稍后重试。
           </p>
-          <button class="map-retry" type="button" data-map-retry>
+          <button class="map-retry" type="button" data-tile-retry>
             重试加载底图
           </button>
         </div>
       </div>
 
-      <div class="places-list-head">
-        <h3>示例地点</h3>
-        <p>共 <span data-place-count>6</span> 处 · 点击列表项可定位并打开标记</p>
+      <div class="visitor-card" data-visitor-info hidden>
+        <div class="visitor-stat">
+          <span>IP</span>
+          <strong data-visitor-ip>—</strong>
+        </div>
+        <div class="visitor-stat">
+          <span>大致位置</span>
+          <strong data-visitor-place>—</strong>
+        </div>
+        <div class="visitor-stat">
+          <span>坐标</span>
+          <strong data-visitor-coords>—</strong>
+        </div>
       </div>
 
-      <ul class="place-list" data-place-list aria-label="示例地点列表"></ul>
-
-      <p class="places-empty" data-places-empty hidden>
-        地点数据暂时无法读取，请检查 <code>assets/js/places.js</code>。
+      <p class="visitor-note">
+        位置由 IP 粗略推断，通常只能到城市级；VPN、代理或移动网络都可能造成偏差。
+        查询会发送到 ipinfo.io（失败时尝试 freeipapi.com 与 ip.sb）。
+        页面不保存 IP，也不做访问统计。
       </p>
-
-      <aside class="edit-note" aria-labelledby="edit-note-title">
-        <p class="section-label">Editing note</p>
-        <h3 id="edit-note-title">如何增删或修改地点</h3>
-
-        <ol class="edit-steps">
-          <li>
-            用编辑器打开 <code>assets/js/places.js</code>，找到
-            <code>SAMPLE_PLACES</code> 数组。
-          </li>
-          <li>
-            复制任意一个 <code>{ … }</code> 项并修改其中的
-            <code>name</code>、<code>category</code>、<code>lat</code>（纬度）、
-            <code>lng</code>（经度）和 <code>description</code>。
-          </li>
-          <li>
-            删除整项即可移除地点；保存后刷新页面，地图标记和下方列表会自动同步。
-          </li>
-        </ol>
-
-        <details class="edit-details">
-          <summary>查看一条地点数据的格式</summary>
-          <pre><code>{
-  name: "示例 · 新的地点",
-  category: "书店",
-  lat: 35.0116,   // 纬度：-90 到 90
-  lng: 135.7681,  // 经度：-180 到 180
-  description: "一句话描述。"
-}</code></pre>
-        </details>
-
-        <p class="edit-note-foot">
-          经纬度填写在每一项的 <code>lat</code> 和 <code>lng</code> 中。
-          列表按文件里的顺序显示，地图会自动适配所有地点；请只填写你确认过的信息。
-        </p>
-      </aside>
     </section>
 
-    <section class="section" id="now" aria-labelledby="now-title">
-      <p class="section-label">04 / Now</p>
+    <section
+      class="section view"
+      id="now"
+      aria-labelledby="now-title"
+      data-view-title="Now"
+    >
+      <p class="section-label">06 / Now</p>
 
       <h2 id="now-title">现在在做什么</h2>
 
@@ -299,8 +377,13 @@
       </p>
     </section>
 
-    <section class="section" id="contact" aria-labelledby="contact-title">
-      <p class="section-label">05 / Contact</p>
+    <section
+      class="section view"
+      id="contact"
+      aria-labelledby="contact-title"
+      data-view-title="Contact"
+    >
+      <p class="section-label">07 / Contact</p>
 
       <h2 id="contact-title">找到我</h2>
 
@@ -315,7 +398,7 @@
           href="https://github.com/Megumiar"
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="访问 AnythingBecomeZelo 的 GitHub（在新标签页打开）"
+          aria-label="访问 Anything Become Zelo 的 GitHub（在新标签页打开）"
         >
           GitHub <span class="link-arrow" aria-hidden="true">↗</span>
         </a>
@@ -332,7 +415,7 @@
     </section>
 
     <footer class="site-footer">
-      <p>Made slowly by AnythingBecomeZelo · 2026</p>
+      <p>Made slowly by Anything Become Zelo · 2026</p>
       <p class="footer-meta">
         Plain HTML, CSS &amp;
         <a
@@ -350,12 +433,11 @@
         >OpenStreetMap</a>
         contributors
       </p>
-      <a class="back-to-top" href="#home">回到顶部 ↑</a>
+      <a class="back-to-top" href="#home" data-view-link>回到首页 ↑</a>
     </footer>
   </main>
 
   <script src="assets/vendor/leaflet/leaflet.js" defer></script>
-  <script src="assets/js/places.js" defer></script>
   <script src="assets/js/main.js" defer></script>
 </body>
 </html>

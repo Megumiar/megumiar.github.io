@@ -1,19 +1,16 @@
 /*
- * AnythingBecomeZelo's Room — page interactions
- * 1) navigation highlighting
- * 2) avatar fallback
- * 3) Leaflet sample map + place list
+ * Anything Become Zelo's Room — page interactions
+ * - one-view-at-a-time navigation with browser history
+ * - responsive menu
+ * - lazy visitor-IP map
+ * - avatar fallback
  *
- * No build step and no framework required.
+ * No framework and no build step.
  */
 (function () {
   "use strict";
 
-  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-  function prefersReducedMotion() {
-    return reduceMotion.matches;
-  }
+  var DISPLAY_NAME = "Anything Become Zelo";
 
   /* -----------------------------------------------------------------------
    * Avatar fallback
@@ -42,158 +39,239 @@
   }
 
   /* -----------------------------------------------------------------------
-   * Navigation highlighting
+   * Responsive menu
    * --------------------------------------------------------------------- */
-  var navList = document.querySelector(".nav-list");
-  var navLinks = navList
-    ? Array.prototype.slice.call(navList.querySelectorAll('a[href^="#"]'))
-    : [];
-  var sections = Array.prototype.slice.call(
-    document.querySelectorAll("main section[id]")
-  );
-  var activeSectionId = "";
-  var navTicking = false;
+  var sidebar = document.querySelector("[data-sidebar]");
+  var menuToggle = document.querySelector("[data-menu-toggle]");
+  var menuLabel = document.querySelector("[data-menu-label]");
+  var mobileMedia = window.matchMedia("(max-width: 900px)");
 
-  function setActiveSection(id) {
-    if (!id || id === activeSectionId) {
+  function setMenu(open) {
+    if (!sidebar || !menuToggle) {
       return;
     }
 
-    activeSectionId = id;
-    var activeLink = null;
+    sidebar.classList.toggle("nav-open", open);
+    menuToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    menuToggle.setAttribute(
+      "aria-label",
+      open ? "关闭导航菜单" : "打开导航菜单"
+    );
+
+    if (menuLabel) {
+      menuLabel.textContent = open ? "Close" : "Menu";
+    }
+  }
+
+  if (menuToggle) {
+    setMenu(false);
+
+    menuToggle.addEventListener("click", function () {
+      setMenu(!sidebar.classList.contains("nav-open"));
+    });
+
+    document.addEventListener("click", function (event) {
+      if (
+        !sidebar ||
+        !sidebar.classList.contains("nav-open") ||
+        !(event.target instanceof Node) ||
+        sidebar.contains(event.target)
+      ) {
+        return;
+      }
+
+      setMenu(false);
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && sidebar.classList.contains("nav-open")) {
+        setMenu(false);
+        menuToggle.focus();
+      }
+    });
+
+    if (typeof mobileMedia.addEventListener === "function") {
+      mobileMedia.addEventListener("change", function (event) {
+        if (!event.matches) {
+          setMenu(false);
+        }
+      });
+    }
+  }
+
+  /* -----------------------------------------------------------------------
+   * Page-view navigation
+   * --------------------------------------------------------------------- */
+  var views = Array.prototype.slice.call(
+    document.querySelectorAll("[data-view-title]")
+  );
+  var navLinks = Array.prototype.slice.call(
+    document.querySelectorAll(".nav-list a[data-view-link]")
+  );
+  var viewStatus = document.querySelector("[data-view-status]");
+  var baseTitle = document.title;
+  var currentViewId = "";
+  var viewIds = views.map(function (view) {
+    return view.id;
+  });
+
+  function viewIdFromHash() {
+    var id = window.location.hash.replace(/^#/, "");
+    return viewIds.indexOf(id) >= 0 ? id : "home";
+  }
+
+  function scrollPageTop() {
+    var root = document.documentElement;
+    var previousBehavior = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
+    window.scrollTo(0, 0);
+    root.style.scrollBehavior = previousBehavior;
+  }
+
+  function updateDocumentTitle(view) {
+    var label = view.getAttribute("data-view-title");
+    document.title =
+      label === "Home" ? baseTitle : label + " · " + DISPLAY_NAME;
+  }
+
+  function setActiveView(id, options) {
+    options = options || {};
+
+    var target = document.getElementById(id);
+    if (!target || viewIds.indexOf(id) < 0) {
+      target = document.getElementById("home");
+      id = "home";
+    }
+
+    if (!target) {
+      return;
+    }
+
+    var changed = currentViewId !== id;
+
+    views.forEach(function (view) {
+      view.classList.toggle("is-active", view === target);
+    });
 
     navLinks.forEach(function (link) {
       var isCurrent = link.getAttribute("href") === "#" + id;
       link.classList.toggle("active", isCurrent);
 
       if (isCurrent) {
-        link.setAttribute("aria-current", "location");
-        activeLink = link;
+        link.setAttribute("aria-current", "page");
       } else {
         link.removeAttribute("aria-current");
       }
     });
 
-    if (
-      activeLink &&
-      navList &&
-      window.matchMedia("(max-width: 900px)").matches &&
-      navList.scrollWidth > navList.clientWidth
-    ) {
-      var targetLeft =
-        activeLink.offsetLeft - (navList.clientWidth - activeLink.offsetWidth) / 2;
+    currentViewId = id;
+    updateDocumentTitle(target);
+    setMenu(false);
 
-      navList.scrollTo({
-        left: Math.max(0, targetLeft),
-        behavior: prefersReducedMotion() ? "auto" : "smooth"
-      });
+    if (options.scroll !== false) {
+      scrollPageTop();
+    }
+
+    if (changed && viewStatus) {
+      viewStatus.textContent =
+        target.getAttribute("data-view-title") + " 栏目已打开";
+    }
+
+    if (id === "map") {
+      ensureVisitorMap();
+    }
+
+    if (changed && options.focus) {
+      target.setAttribute("tabindex", "-1");
+      target.focus({ preventScroll: true });
     }
   }
 
-  function updateActiveSection() {
-    navTicking = false;
+  document.addEventListener("click", function (event) {
+    var target = event.target;
 
-    if (!sections.length) {
+    if (!(target instanceof Element)) {
       return;
     }
 
-    var probe = Math.min(window.innerHeight * 0.36, 340);
-    var currentId = sections[0].id;
-    var i;
+    var link = target.closest("a[data-view-link]");
 
-    for (i = 0; i < sections.length; i += 1) {
-      if (sections[i].getBoundingClientRect().top <= probe) {
-        currentId = sections[i].id;
-      }
-    }
-
-    var atBottom =
-      window.innerHeight + window.scrollY >=
-      document.documentElement.scrollHeight - 8;
-
-    if (atBottom) {
-      currentId = sections[sections.length - 1].id;
-    }
-
-    setActiveSection(currentId);
-  }
-
-  function requestNavUpdate() {
-    if (navTicking) {
+    if (!link) {
       return;
     }
 
-    navTicking = true;
-    window.requestAnimationFrame(updateActiveSection);
-  }
+    var href = link.getAttribute("href") || "";
+    if (href.charAt(0) !== "#" || viewIds.indexOf(href.slice(1)) < 0) {
+      return;
+    }
 
-  if (sections.length && navLinks.length) {
-    window.addEventListener("scroll", requestNavUpdate, { passive: true });
-    window.addEventListener("resize", requestNavUpdate);
-    updateActiveSection();
-  }
+    event.preventDefault();
+    var id = href.slice(1);
+
+    if (id !== currentViewId) {
+      window.history.pushState({ view: id }, "", "#" + id);
+      setActiveView(id, { focus: true });
+    } else {
+      setMenu(false);
+      scrollPageTop();
+    }
+  });
+
+  window.addEventListener("popstate", function () {
+    setActiveView(viewIdFromHash(), { focus: true });
+  });
 
   /* -----------------------------------------------------------------------
-   * Sample places
+   * Visitor IP map
    * --------------------------------------------------------------------- */
-  var placeList = document.querySelector("[data-place-list]");
-  var placeCount = document.querySelector("[data-place-count]");
-  var placesEmpty = document.querySelector("[data-places-empty]");
-  var mapElement = document.getElementById("map");
+  var mapElement = document.getElementById("visitor-map");
   var mapLoading = document.querySelector("[data-map-loading]");
   var mapFallback = document.querySelector("[data-map-fallback]");
+  var mapFallbackTitle = document.querySelector("[data-map-fallback-title]");
+  var mapFallbackText = document.querySelector("[data-map-fallback-text]");
   var mapNotice = document.querySelector("[data-map-notice]");
   var mapNoticeText = document.querySelector("[data-map-notice-text]");
-  var mapRetry = document.querySelector("[data-map-retry]");
   var mapReadout = document.querySelector("[data-map-readout]");
-  var mapHelp = document.querySelector(".map-help");
+  var visitorInfo = document.querySelector("[data-visitor-info]");
+  var visitorIp = document.querySelector("[data-visitor-ip]");
+  var visitorPlace = document.querySelector("[data-visitor-place]");
+  var visitorCoords = document.querySelector("[data-visitor-coords]");
+  var locationRetry = document.querySelector("[data-location-retry]");
+  var tileRetry = document.querySelector("[data-tile-retry]");
 
-  function normalizePlaces(rawPlaces) {
-    if (!Array.isArray(rawPlaces)) {
-      return [];
+  var leafletMap = null;
+  var tileLayer = null;
+  var visitorLocation = null;
+  var locationState = "idle";
+  var tileErrors = 0;
+  var anyTileLoaded = false;
+  var loadingTimer = null;
+  var noticeTimer = null;
+  var regionNames = null;
+
+  try {
+    if (typeof Intl !== "undefined" && Intl.DisplayNames) {
+      regionNames = new Intl.DisplayNames(["zh-CN"], { type: "region" });
     }
-
-    return rawPlaces.reduce(function (result, item) {
-      if (!item || typeof item !== "object") {
-        return result;
-      }
-
-      var name = typeof item.name === "string" ? item.name.trim() : "";
-      var category =
-        typeof item.category === "string" && item.category.trim()
-          ? item.category.trim()
-          : "未分类";
-      var description =
-        typeof item.description === "string" ? item.description.trim() : "";
-      var lat = Number(item.lat);
-      var lng = Number(item.lng);
-
-      if (
-        !name ||
-        !Number.isFinite(lat) ||
-        !Number.isFinite(lng) ||
-        lat < -90 ||
-        lat > 90 ||
-        lng < -180 ||
-        lng > 180
-      ) {
-        return result;
-      }
-
-      result.push({
-        name: name,
-        category: category,
-        description: description,
-        lat: lat,
-        lng: lng
-      });
-
-      return result;
-    }, []);
+  } catch (error) {
+    regionNames = null;
   }
 
-  var places = normalizePlaces(window.SAMPLE_PLACES);
-  var mapController = null;
+  function countryNameFor(code) {
+    if (!code) {
+      return "";
+    }
+
+    if (regionNames) {
+      try {
+        return regionNames.of(code.toUpperCase()) || code.toUpperCase();
+      } catch (error) {
+        return code.toUpperCase();
+      }
+    }
+
+    return code.toUpperCase();
+  }
 
   function formatCoordinates(lat, lng) {
     var latDirection = lat >= 0 ? "N" : "S";
@@ -210,125 +288,228 @@
     );
   }
 
-  function renderPlaceList() {
-    if (!placeList) {
-      return;
+  function normalizeLocation(ip, lat, lng, city, region, countryCode, countryName) {
+    var numericLat = Number(lat);
+    var numericLng = Number(lng);
+
+    if (
+      !ip ||
+      !Number.isFinite(numericLat) ||
+      !Number.isFinite(numericLng) ||
+      numericLat < -90 ||
+      numericLat > 90 ||
+      numericLng < -180 ||
+      numericLng > 180
+    ) {
+      throw new Error("Invalid location payload");
     }
 
-    placeList.textContent = "";
+    var country =
+      countryName ||
+      countryNameFor(countryCode) ||
+      String(countryCode || "").toUpperCase();
+    var parts = [];
 
-    if (placeCount) {
-      placeCount.textContent = String(places.length);
+    if (city) {
+      parts.push(String(city));
+    } else if (region) {
+      parts.push(String(region));
     }
 
-    placeList.setAttribute(
-      "aria-label",
-      "示例地点列表，共 " + places.length + " 处"
-    );
-
-    if (!places.length) {
-      if (placesEmpty) {
-        placesEmpty.hidden = false;
-      }
-      return;
+    if (country && parts.indexOf(country) === -1) {
+      parts.push(country);
     }
 
-    if (placesEmpty) {
-      placesEmpty.hidden = true;
-    }
-
-    var fragment = document.createDocumentFragment();
-
-    places.forEach(function (place, index) {
-      var item = document.createElement("li");
-      var button = document.createElement("button");
-      var top = document.createElement("span");
-      var category = document.createElement("span");
-      var coordinates = document.createElement("span");
-      var name = document.createElement("span");
-      var description = document.createElement("span");
-      var open = document.createElement("span");
-      var openLabel = document.createElement("span");
-      var openMark = document.createElement("span");
-
-      button.type = "button";
-      button.className = "place-card";
-      button.setAttribute("data-place-index", String(index));
-      button.setAttribute("aria-controls", "map");
-      button.setAttribute(
-        "aria-label",
-        place.name + "，" + place.category + "。在地图上定位并打开详情"
-      );
-
-      top.className = "place-card-top";
-
-      category.className = "place-category";
-      category.textContent = place.category;
-
-      coordinates.className = "place-coords";
-      coordinates.textContent = formatCoordinates(place.lat, place.lng);
-
-      name.className = "place-name";
-      name.textContent = place.name;
-
-      description.className = "place-desc";
-      description.textContent = place.description;
-
-      open.className = "place-open";
-      openLabel.textContent = "在地图上查看";
-      openMark.className = "place-open-mark";
-      openMark.setAttribute("aria-hidden", "true");
-      openMark.textContent = "↗";
-
-      top.appendChild(category);
-      top.appendChild(coordinates);
-      open.appendChild(openLabel);
-      open.appendChild(openMark);
-
-      button.appendChild(top);
-      button.appendChild(name);
-      button.appendChild(description);
-      button.appendChild(open);
-      item.appendChild(button);
-      fragment.appendChild(item);
-    });
-
-    placeList.appendChild(fragment);
+    return {
+      ip: String(ip),
+      lat: numericLat,
+      lng: numericLng,
+      city: city ? String(city) : "",
+      region: region ? String(region) : "",
+      country: country || "",
+      label: parts.join(" · ") || "未知位置"
+    };
   }
 
-  function setPlaceCardsDisabled(disabled) {
-    if (!placeList) {
-      return;
-    }
+  function fetchJson(url, timeoutMs) {
+    var controller = new AbortController();
+    var timer = window.setTimeout(function () {
+      controller.abort();
+    }, timeoutMs);
 
-    Array.prototype.forEach.call(
-      placeList.querySelectorAll(".place-card"),
-      function (button) {
-        var openLabel = button.querySelector(".place-open span");
-        button.disabled = disabled;
+    return window
+      .fetch(url, {
+        method: "GET",
+        mode: "cors",
+        credentials: "omit",
+        cache: "no-store",
+        referrerPolicy: "no-referrer",
+        headers: { Accept: "application/json" },
+        signal: controller.signal
+      })
+      .then(function (response) {
+        if (!response.ok) {
+          throw new Error("HTTP " + response.status);
+        }
+        return response.json();
+      })
+      .finally(function () {
+        window.clearTimeout(timer);
+      });
+  }
 
-        if (disabled) {
-          button.title = "地图组件当前不可用，地点文字仍可阅读";
-          if (openLabel) {
-            openLabel.textContent = "地图暂不可用";
-          }
-        } else {
-          button.removeAttribute("title");
-          if (openLabel) {
-            openLabel.textContent = "在地图上查看";
-          }
+  function getVisitorLocation() {
+    var providers = [
+      {
+        url: "https://ipinfo.io/json",
+        parse: function (data) {
+          var loc = String(data.loc || "").split(",");
+          return normalizeLocation(
+            data.ip,
+            loc[0],
+            loc[1],
+            data.city,
+            data.region,
+            data.country,
+            ""
+          );
+        }
+      },
+      {
+        url: "https://freeipapi.com/api/json",
+        parse: function (data) {
+          return normalizeLocation(
+            data.ipAddress,
+            data.latitude,
+            data.longitude,
+            data.cityName,
+            data.regionName,
+            data.countryCode,
+            data.countryName
+          );
+        }
+      },
+      {
+        url: "https://api.ip.sb/geoip",
+        parse: function (data) {
+          return normalizeLocation(
+            data.ip,
+            data.latitude,
+            data.longitude,
+            data.city,
+            data.region,
+            data.country_code,
+            data.country
+          );
         }
       }
-    );
+    ];
+
+    var index = 0;
+
+    function tryNext() {
+      if (index >= providers.length) {
+        return Promise.reject(new Error("All IP location providers failed"));
+      }
+
+      var provider = providers[index];
+      index += 1;
+
+      return fetchJson(provider.url, 7000)
+        .then(function (data) {
+          return provider.parse(data);
+        })
+        .catch(function (error) {
+          if (window.console && typeof window.console.warn === "function") {
+            window.console.warn(
+              "IP location provider failed: " + provider.url,
+              error
+            );
+          }
+          return tryNext();
+        });
+    }
+
+    return tryNext();
   }
 
-  function showMapFallback() {
+  function updateVisitorInfo(location) {
+    if (visitorIp) {
+      visitorIp.textContent = location.ip;
+    }
+
+    if (visitorPlace) {
+      visitorPlace.textContent = location.label;
+    }
+
+    if (visitorCoords) {
+      visitorCoords.textContent = formatCoordinates(location.lat, location.lng);
+    }
+
+    if (visitorInfo) {
+      visitorInfo.hidden = false;
+    }
+  }
+
+  function hideMapNotice() {
+    if (mapNotice) {
+      mapNotice.hidden = true;
+    }
+  }
+
+  function showMapNotice(message) {
+    hideMapLoading();
+
+    if (mapNoticeText) {
+      mapNoticeText.textContent = message;
+    }
+
+    if (mapNotice) {
+      mapNotice.hidden = false;
+    }
+  }
+
+  function hideMapLoading() {
     if (mapLoading) {
       mapLoading.hidden = true;
     }
 
-    if (mapNotice) {
-      mapNotice.hidden = true;
+    if (mapElement) {
+      mapElement.setAttribute("aria-busy", "false");
+    }
+  }
+
+  function showMapLoading() {
+    if (mapLoading) {
+      mapLoading.textContent = "正在获取访问者位置…";
+      mapLoading.hidden = false;
+    }
+
+    if (mapElement) {
+      mapElement.hidden = false;
+      mapElement.setAttribute("aria-busy", "true");
+    }
+
+    if (mapFallback) {
+      mapFallback.hidden = true;
+    }
+
+    hideMapNotice();
+  }
+
+  function showMapFallback(title, message, canRetry, readout) {
+    hideMapLoading();
+
+    if (mapFallbackTitle) {
+      mapFallbackTitle.textContent = title;
+    }
+
+    if (mapFallbackText) {
+      mapFallbackText.textContent = message;
+    }
+
+    if (locationRetry) {
+      locationRetry.hidden = !canRetry;
     }
 
     if (mapFallback) {
@@ -337,261 +518,153 @@
 
     if (mapElement) {
       mapElement.hidden = true;
+      mapElement.setAttribute("aria-busy", "false");
     }
 
-    if (mapHelp) {
-      mapHelp.hidden = true;
+    if (mapNotice) {
+      mapNotice.hidden = true;
     }
 
     if (mapReadout) {
-      mapReadout.textContent = "地图不可用";
+      mapReadout.textContent = readout || "定位失败";
     }
-
-    setPlaceCardsDisabled(true);
   }
 
-  function createPopupContent(place) {
+  function buildVisitorPopup(location) {
     var article = document.createElement("article");
     var eyebrow = document.createElement("p");
     var title = document.createElement("h3");
     var description = document.createElement("p");
+    var ipLine = document.createElement("p");
     var coordinates = document.createElement("p");
 
-    article.className = "place-popup";
+    article.className = "place-popup visitor-popup";
 
     eyebrow.className = "place-popup__eyebrow";
-    eyebrow.textContent = place.category + " · sample";
+    eyebrow.textContent = "Visitor location";
 
     title.className = "place-popup__title";
-    title.textContent = place.name;
+    title.textContent = "你的大致位置";
 
     description.className = "place-popup__desc";
-    description.textContent = place.description;
+    description.textContent = location.label;
+
+    ipLine.className = "visitor-popup__ip";
+    ipLine.textContent = "IP " + location.ip;
 
     coordinates.className = "place-popup__coords";
-    coordinates.textContent = formatCoordinates(place.lat, place.lng);
+    coordinates.textContent = formatCoordinates(location.lat, location.lng);
 
     article.appendChild(eyebrow);
     article.appendChild(title);
-    if (place.description) {
-      article.appendChild(description);
-    }
+    article.appendChild(description);
+    article.appendChild(ipLine);
     article.appendChild(coordinates);
 
     return article;
   }
 
-  function initializeMap() {
-    if (!mapElement) {
-      return null;
+  function loadTiles() {
+    if (!leafletMap) {
+      return;
     }
 
-    if (!window.L || typeof window.L.map !== "function") {
-      showMapFallback();
-      return null;
+    hideMapNotice();
+    window.clearTimeout(loadingTimer);
+    window.clearTimeout(noticeTimer);
+    tileErrors = 0;
+    anyTileLoaded = false;
+
+    if (mapLoading) {
+      mapLoading.textContent = "正在载入地图…";
+      mapLoading.hidden = false;
     }
 
-    var L = window.L;
-    var map;
-    var markers = [];
-    var cards = placeList
-      ? Array.prototype.slice.call(placeList.querySelectorAll(".place-card"))
-      : [];
-    var activeIndex = -1;
-    var focusToken = 0;
-    var tileLayer = null;
-    var tileErrors = 0;
-    var anyTileLoaded = false;
-    var loadingTimer = null;
-    var noticeTimer = null;
-    var noticeShown = false;
-
-    function setActivePlace(index) {
-      var place = places[index];
-
-      if (!place) {
-        return;
-      }
-
-      if (activeIndex >= 0) {
-        var previousMarker = markers[activeIndex];
-        if (previousMarker && previousMarker.getElement()) {
-          previousMarker.getElement().classList.remove("is-active");
-        }
-
-        if (cards[activeIndex]) {
-          cards[activeIndex].classList.remove("is-active");
-        }
-      }
-
-      activeIndex = index;
-
-      if (markers[index] && markers[index].getElement()) {
-        markers[index].getElement().classList.add("is-active");
-      }
-
-      if (cards[index]) {
-        cards[index].classList.add("is-active");
-      }
-
-      if (mapReadout) {
-        mapReadout.textContent = formatCoordinates(place.lat, place.lng);
-      }
+    if (mapElement) {
+      mapElement.setAttribute("aria-busy", "true");
     }
 
-    function hideLoading() {
-      if (mapLoading) {
-        mapLoading.hidden = true;
-      }
-      if (mapElement) {
-        mapElement.setAttribute("aria-busy", "false");
-      }
+    if (tileLayer) {
+      leafletMap.removeLayer(tileLayer);
     }
 
-    function showNotice(message) {
-      if (noticeShown) {
-        return;
-      }
-
-      noticeShown = true;
-      hideLoading();
-
-      if (mapNoticeText && message) {
-        mapNoticeText.textContent = message;
-      }
-
-      if (mapNotice) {
-        mapNotice.hidden = false;
-      }
-    }
-
-    function resetNotice() {
-      noticeShown = false;
-      if (mapNotice) {
-        mapNotice.hidden = true;
-      }
-    }
-
-    function loadTiles() {
-      resetNotice();
-      window.clearTimeout(loadingTimer);
-      window.clearTimeout(noticeTimer);
-      tileErrors = 0;
-      anyTileLoaded = false;
-
-      if (mapLoading) {
-        mapLoading.hidden = false;
-      }
-
-      if (mapElement) {
-        mapElement.setAttribute("aria-busy", "true");
-      }
-
-      if (tileLayer) {
-        map.removeLayer(tileLayer);
-      }
-
-      tileLayer = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    tileLayer = window.L.tileLayer(
+      "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+      {
         maxZoom: 19,
         attribution:
           '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
-      });
+      }
+    );
 
-      tileLayer.on("tileload", function () {
-        anyTileLoaded = true;
-        window.clearTimeout(loadingTimer);
-        window.clearTimeout(noticeTimer);
-        hideLoading();
-        resetNotice();
-      });
+    tileLayer.on("tileload", function () {
+      anyTileLoaded = true;
+      window.clearTimeout(loadingTimer);
+      window.clearTimeout(noticeTimer);
+      hideMapLoading();
+      hideMapNotice();
+    });
 
-      tileLayer.on("tileerror", function () {
-        tileErrors += 1;
+    tileLayer.on("tileerror", function () {
+      tileErrors += 1;
 
-        if (!anyTileLoaded && tileErrors >= 3) {
-          showNotice(
-            "地图底图暂时没有加载出来。地点标记和下方列表仍然可用，也可以稍后重试。"
-          );
-        }
-      });
+      if (!anyTileLoaded && tileErrors >= 3) {
+        showMapNotice(
+          "地图底图暂时没有加载出来。你的位置标记仍然可用，也可以稍后重试。"
+        );
+      }
+    });
 
-      tileLayer.addTo(map);
+    tileLayer.addTo(leafletMap);
 
-      loadingTimer = window.setTimeout(function () {
-        hideLoading();
+    loadingTimer = window.setTimeout(function () {
+      hideMapLoading();
 
-        if (!anyTileLoaded) {
-          showNotice(
-            "地图底图加载得有点慢，可能暂时不可用。地点标记和下方列表仍然可以浏览。"
-          );
-        }
-      }, 10000);
+      if (!anyTileLoaded) {
+        showMapNotice(
+          "地图底图加载得有点慢，可能暂时不可用。你的位置标记和下方信息仍然可以查看。"
+        );
+      }
+    }, 10000);
 
-      noticeTimer = window.setTimeout(function () {
-        if (!anyTileLoaded) {
-          showNotice(
-            "地图底图暂时没有响应。你仍然可以查看地点标记和下方列表，或者稍后重试。"
-          );
-        }
-      }, 16000);
+    noticeTimer = window.setTimeout(function () {
+      if (!anyTileLoaded) {
+        showMapNotice(
+          "地图底图暂时没有响应。你仍然可以查看位置标记与下方信息，或者稍后重试。"
+        );
+      }
+    }, 16000);
+  }
+
+  function initializeVisitorMap(location) {
+    if (!mapElement) {
+      return;
     }
 
-    function focusPlace(index) {
-      var place = places[index];
-      var marker = markers[index];
-
-      if (!place || !marker) {
-        return;
-      }
-
-      setActivePlace(index);
-
-      var mapRect = mapElement.getBoundingClientRect();
-      var headerClearance = window.matchMedia("(max-width: 900px)").matches
-        ? 96
-        : 24;
-
-      if (
-        mapRect.top < headerClearance ||
-        mapRect.bottom > window.innerHeight
-      ) {
-        mapElement.scrollIntoView({
-          behavior: prefersReducedMotion() ? "auto" : "smooth",
-          block: "center"
-        });
-      }
-
-      var token = (focusToken += 1);
-      var opened = false;
-      var target = L.latLng(place.lat, place.lng);
-
-      function openPopup() {
-        if (token !== focusToken || opened) {
-          return;
-        }
-
-        opened = true;
-        marker.openPopup();
-      }
-
-      if (map.getZoom() >= 6 && map.getBounds().contains(target)) {
-        marker.openPopup();
-        map.panTo(target, { animate: !prefersReducedMotion() });
-        return;
-      }
-
-      map.once("moveend", openPopup);
-      map.flyTo(target, Math.max(map.getZoom(), 7), {
-        duration: prefersReducedMotion() ? 0 : 0.8
-      });
-      window.setTimeout(openPopup, 1200);
+    if (!window.L || typeof window.L.map !== "function") {
+      showMapFallback(
+        "地图组件没有加载出来",
+        "页面其他内容不受影响。IP 信息已显示在下方，你仍然可以查看。",
+        false,
+        "地图不可用"
+      );
+      return;
     }
 
     try {
-      map = L.map(mapElement, {
-        center: [28, 105],
-        zoom: 3,
-        minZoom: 0,
+      var L = window.L;
+
+      hideMapNotice();
+      showMapLoading();
+
+      if (mapReadout) {
+        mapReadout.textContent = location.ip;
+      }
+
+      leafletMap = L.map(mapElement, {
+        center: [location.lat, location.lng],
+        zoom: 9,
+        minZoom: 2,
         maxZoom: 18,
         zoomSnap: 0.25,
         zoomControl: false,
@@ -603,11 +676,11 @@
       mapElement.setAttribute("tabindex", "0");
       mapElement.setAttribute(
         "aria-label",
-        "示例地点地图。可使用加号、减号按钮或双指缩放，点击标记查看地点详情。"
+        "访问者 IP 大致位置地图。可使用加号、减号按钮或双指缩放。"
       );
       mapElement.setAttribute("aria-busy", "true");
 
-      map.attributionControl.setPrefix(
+      leafletMap.attributionControl.setPrefix(
         '<a href="https://leafletjs.com/" target="_blank" rel="noopener noreferrer">Leaflet</a>'
       );
 
@@ -617,7 +690,7 @@
           zoomInTitle: "放大地图",
           zoomOutTitle: "缩小地图"
         })
-        .addTo(map);
+        .addTo(leafletMap);
 
       L.control
         .scale({
@@ -625,7 +698,7 @@
           imperial: false,
           maxWidth: 100
         })
-        .addTo(map);
+        .addTo(leafletMap);
 
       Array.prototype.forEach.call(
         mapElement.querySelectorAll(".leaflet-control-zoom a"),
@@ -647,130 +720,181 @@
         tooltipAnchor: [0, -16]
       });
 
-      markers = places.map(function (place, index) {
-        var marker = L.marker([place.lat, place.lng], {
-          icon: markerIcon,
-          title: place.name,
-          alt: place.name,
-          keyboard: true,
-          riseOnHover: true
-        });
-
-        marker.addTo(map);
-
-        var tooltip = document.createElement("span");
-        tooltip.textContent = place.name;
-
-        marker.bindTooltip(tooltip, {
-          direction: "top",
-          offset: [0, -13],
-          opacity: 1,
-          className: "place-tooltip"
-        });
-
-        marker.bindPopup(createPopupContent(place), {
-          className: "place-popup-wrap",
-          maxWidth: 300,
-          minWidth: 210,
-          autoPanPadding: [24, 24]
-        });
-
-        marker.on("popupopen", function () {
-          setActivePlace(index);
-        });
-
-        return marker;
+      var marker = L.marker([location.lat, location.lng], {
+        icon: markerIcon,
+        title: "你的大致位置",
+        alt: "你的大致位置",
+        keyboard: true,
+        riseOnHover: true
       });
 
-      if (markers.length > 1) {
-        var bounds = L.latLngBounds(
-          places.map(function (place) {
-            return [place.lat, place.lng];
-          })
-        );
+      marker.addTo(leafletMap);
 
-        map.fitBounds(bounds, {
-          padding: [34, 34],
-          maxZoom: 5
-        });
-      } else if (markers.length === 1) {
-        map.setView([places[0].lat, places[0].lng], 6);
-      }
+      var tooltip = document.createElement("span");
+      tooltip.textContent = "IP " + location.ip;
 
-      if (mapReadout) {
-        mapReadout.textContent = places.length
-          ? places.length + " 处示例地点 · 点击标记"
-          : "暂无示例地点";
-      }
+      marker.bindTooltip(tooltip, {
+        permanent: true,
+        direction: "top",
+        offset: [0, -15],
+        opacity: 1,
+        className: "visitor-tooltip"
+      });
 
-      loadTiles();
-
-      if (mapRetry) {
-        mapRetry.addEventListener("click", function () {
-          loadTiles();
-        });
-      }
+      marker.bindPopup(buildVisitorPopup(location), {
+        className: "place-popup-wrap",
+        maxWidth: 300,
+        minWidth: 220,
+        autoPanPadding: [24, 24]
+      });
 
       var resizeTimer = null;
       window.addEventListener("resize", function () {
         window.clearTimeout(resizeTimer);
         resizeTimer = window.setTimeout(function () {
-          map.invalidateSize({ pan: false });
+          if (leafletMap) {
+            leafletMap.invalidateSize({ pan: false });
+          }
         }, 160);
       });
 
       window.requestAnimationFrame(function () {
-        map.invalidateSize({ pan: false });
+        if (leafletMap) {
+          leafletMap.invalidateSize({ pan: false });
+        }
       });
 
-      return {
-        focus: focusPlace
-      };
+      loadTiles();
     } catch (error) {
       if (window.console && typeof window.console.error === "function") {
         window.console.error("Map initialization failed:", error);
       }
 
-      if (map) {
+      if (leafletMap) {
         try {
-          map.remove();
+          leafletMap.remove();
         } catch (removeError) {
-          // The fallback below is still safe if Leaflet is already half torn down.
+          // Safe fallback even if Leaflet is already partially torn down.
         }
+        leafletMap = null;
       }
 
-      showMapFallback();
-      return null;
+      showMapFallback(
+        "地图组件没有加载出来",
+        "页面其他内容不受影响。IP 信息已显示在下方，你仍然可以查看。",
+        false,
+        "地图不可用"
+      );
     }
   }
 
-  renderPlaceList();
-  mapController = initializeMap();
+  function ensureVisitorMap() {
+    if (!mapElement) {
+      return;
+    }
 
-  if (placeList) {
-    placeList.addEventListener("click", function (event) {
-      var target = event.target;
+    if (leafletMap) {
+      window.requestAnimationFrame(function () {
+        leafletMap.invalidateSize({ pan: false });
+      });
+      return;
+    }
 
-      if (!(target instanceof Element)) {
-        return;
+    if (locationState === "loading") {
+      return;
+    }
+
+    if (locationState === "error") {
+      showMapFallback(
+        "暂时无法获取位置",
+        "IP 定位服务没有响应。页面其他内容不受影响，可以稍后重试。",
+        true,
+        "定位失败"
+      );
+      return;
+    }
+
+    if (visitorLocation) {
+      initializeVisitorMap(visitorLocation);
+      return;
+    }
+
+    locationState = "loading";
+    showMapLoading();
+
+    if (mapReadout) {
+      mapReadout.textContent = "正在获取 IP…";
+    }
+
+    getVisitorLocation()
+      .then(function (location) {
+        visitorLocation = location;
+        locationState = "ready";
+        updateVisitorInfo(location);
+
+        if (currentViewId === "map") {
+          initializeVisitorMap(location);
+        }
+      })
+      .catch(function (error) {
+        locationState = "error";
+
+        if (window.console && typeof window.console.warn === "function") {
+          window.console.warn("IP location lookup failed:", error);
+        }
+
+        if (currentViewId === "map") {
+          showMapFallback(
+            "暂时无法获取位置",
+            "IP 定位服务没有响应。页面其他内容不受影响，可以稍后重试。",
+            true,
+            "定位失败"
+          );
+        }
+      });
+  }
+
+  if (locationRetry) {
+    locationRetry.addEventListener("click", function () {
+      if (leafletMap) {
+        try {
+          leafletMap.remove();
+        } catch (error) {
+          // The map may already be gone; continue with a fresh attempt.
+        }
       }
 
-      var button = target.closest("[data-place-index]");
+      leafletMap = null;
+      tileLayer = null;
+      visitorLocation = null;
+      locationState = "idle";
 
-      if (
-        !button ||
-        button.disabled ||
-        !mapController ||
-        typeof mapController.focus !== "function"
-      ) {
-        return;
+      if (mapFallback) {
+        mapFallback.hidden = true;
       }
 
-      var index = Number(button.getAttribute("data-place-index"));
-
-      if (Number.isInteger(index)) {
-        mapController.focus(index);
+      if (mapElement) {
+        mapElement.hidden = false;
       }
+
+      ensureVisitorMap();
     });
   }
+
+  if (tileRetry) {
+    tileRetry.addEventListener("click", function () {
+      loadTiles();
+    });
+  }
+
+  /* -----------------------------------------------------------------------
+   * Start
+   * --------------------------------------------------------------------- */
+  var initialView = viewIdFromHash();
+
+  if (window.location.hash && window.location.hash !== "#" + initialView) {
+    window.history.replaceState({ view: initialView }, "", "#" + initialView);
+  }
+
+  setActiveView(initialView, { scroll: false, focus: false });
 })();
