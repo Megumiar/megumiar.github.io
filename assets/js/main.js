@@ -231,8 +231,6 @@
   var mapFallbackText = document.querySelector("[data-map-fallback-text]");
   var mapNotice = document.querySelector("[data-map-notice]");
   var mapNoticeText = document.querySelector("[data-map-notice-text]");
-  var mapReadout = document.querySelector("[data-map-readout]");
-  var visitorLocationLine = document.querySelector("[data-map-location]");
   var locationRetry = document.querySelector("[data-location-retry]");
   var tileRetry = document.querySelector("[data-tile-retry]");
 
@@ -244,38 +242,11 @@
   var anyTileLoaded = false;
   var loadingTimer = null;
   var noticeTimer = null;
-  var regionNames = null;
-
-  try {
-    if (typeof Intl !== "undefined" && Intl.DisplayNames) {
-      regionNames = new Intl.DisplayNames(["zh-CN"], { type: "region" });
-    }
-  } catch (error) {
-    regionNames = null;
-  }
-
-  function countryNameFor(code) {
-    if (!code) {
-      return "";
-    }
-
-    if (regionNames) {
-      try {
-        return regionNames.of(code.toUpperCase()) || code.toUpperCase();
-      } catch (error) {
-        return code.toUpperCase();
-      }
-    }
-
-    return code.toUpperCase();
-  }
-
-  function normalizeLocation(ip, lat, lng, city, region, countryCode, countryName) {
+  function normalizeLocation(lat, lng) {
     var numericLat = Number(lat);
     var numericLng = Number(lng);
 
     if (
-      !ip ||
       !Number.isFinite(numericLat) ||
       !Number.isFinite(numericLng) ||
       numericLat < -90 ||
@@ -286,29 +257,9 @@
       throw new Error("Invalid location payload");
     }
 
-    var country =
-      countryName ||
-      countryNameFor(countryCode) ||
-      String(countryCode || "").toUpperCase();
-    var parts = [];
-
-    if (city) {
-      parts.push(String(city));
-    } else if (region) {
-      parts.push(String(region));
-    }
-
-    if (country && parts.indexOf(country) === -1) {
-      parts.push(country);
-    }
-
     return {
       lat: numericLat,
-      lng: numericLng,
-      city: city ? String(city) : "",
-      region: region ? String(region) : "",
-      country: country || "",
-      label: parts.join(" · ") || "未知位置"
+      lng: numericLng
     };
   }
 
@@ -345,43 +296,19 @@
         url: "https://ipinfo.io/json",
         parse: function (data) {
           var loc = String(data.loc || "").split(",");
-          return normalizeLocation(
-            data.ip,
-            loc[0],
-            loc[1],
-            data.city,
-            data.region,
-            data.country,
-            ""
-          );
+          return normalizeLocation(loc[0], loc[1]);
         }
       },
       {
         url: "https://freeipapi.com/api/json",
         parse: function (data) {
-          return normalizeLocation(
-            data.ipAddress,
-            data.latitude,
-            data.longitude,
-            data.cityName,
-            data.regionName,
-            data.countryCode,
-            data.countryName
-          );
+          return normalizeLocation(data.latitude, data.longitude);
         }
       },
       {
         url: "https://api.ip.sb/geoip",
         parse: function (data) {
-          return normalizeLocation(
-            data.ip,
-            data.latitude,
-            data.longitude,
-            data.city,
-            data.region,
-            data.country_code,
-            data.country
-          );
+          return normalizeLocation(data.latitude, data.longitude);
         }
       }
     ];
@@ -403,7 +330,7 @@
         .catch(function (error) {
           if (window.console && typeof window.console.warn === "function") {
             window.console.warn(
-              "IP location provider failed: " + provider.url,
+              "Location provider failed: " + provider.url,
               error
             );
           }
@@ -412,13 +339,6 @@
     }
 
     return tryNext();
-  }
-
-  function updateVisitorLocation(location) {
-    if (visitorLocationLine) {
-      visitorLocationLine.textContent = "大致位置：" + location.label;
-      visitorLocationLine.hidden = false;
-    }
   }
 
   function hideMapNotice() {
@@ -467,7 +387,7 @@
     hideMapNotice();
   }
 
-  function showMapFallback(title, message, canRetry, readout) {
+  function showMapFallback(title, message, canRetry) {
     hideMapLoading();
 
     if (mapFallbackTitle) {
@@ -494,34 +414,6 @@
     if (mapNotice) {
       mapNotice.hidden = true;
     }
-
-    if (mapReadout) {
-      mapReadout.textContent = readout || "定位失败";
-    }
-  }
-
-  function buildVisitorPopup(location) {
-    var article = document.createElement("article");
-    var eyebrow = document.createElement("p");
-    var title = document.createElement("h3");
-    var description = document.createElement("p");
-
-    article.className = "place-popup visitor-popup";
-
-    eyebrow.className = "place-popup__eyebrow";
-    eyebrow.textContent = "Visitor location";
-
-    title.className = "place-popup__title";
-    title.textContent = "你的大致位置";
-
-    description.className = "place-popup__desc";
-    description.textContent = location.label;
-
-    article.appendChild(eyebrow);
-    article.appendChild(title);
-    article.appendChild(description);
-
-    return article;
   }
 
   function loadTiles() {
@@ -604,9 +496,8 @@
     if (!window.L || typeof window.L.map !== "function") {
       showMapFallback(
         "地图组件没有加载出来",
-        "页面其他内容不受影响。大致位置已显示在下方，你仍然可以查看。",
-        false,
-        "地图不可用"
+        "页面其他内容不受影响。地图暂时不可用。",
+        false
       );
       return;
     }
@@ -617,9 +508,6 @@
       hideMapNotice();
       showMapLoading();
 
-      if (mapReadout) {
-        mapReadout.textContent = location.label;
-      }
 
       leafletMap = L.map(mapElement, {
         center: [location.lat, location.lng],
@@ -636,7 +524,7 @@
       mapElement.setAttribute("tabindex", "0");
       mapElement.setAttribute(
         "aria-label",
-        "访问者大致位置地图。可使用加号、减号按钮或双指缩放。"
+        "访问者位置地图。可使用加号、减号按钮或双指缩放。"
       );
       mapElement.setAttribute("aria-busy", "true");
 
@@ -670,43 +558,15 @@
         }
       );
 
-      var markerIcon = L.divIcon({
-        className: "place-marker",
-        html:
-          '<span class="place-marker__pin"><span class="place-marker__dot"></span></span>',
-        iconSize: [28, 28],
-        iconAnchor: [14, 14],
-        popupAnchor: [0, -16],
-        tooltipAnchor: [0, -16]
-      });
-
-      var marker = L.marker([location.lat, location.lng], {
-        icon: markerIcon,
-        title: "你的大致位置",
-        alt: "你的大致位置",
-        keyboard: true,
-        riseOnHover: true
-      });
-
-      marker.addTo(leafletMap);
-
-      var tooltip = document.createElement("span");
-      tooltip.textContent = "你在这附近";
-
-      marker.bindTooltip(tooltip, {
-        permanent: true,
-        direction: "top",
-        offset: [0, -15],
-        opacity: 1,
-        className: "visitor-tooltip"
-      });
-
-      marker.bindPopup(buildVisitorPopup(location), {
-        className: "place-popup-wrap",
-        maxWidth: 300,
-        minWidth: 220,
-        autoPanPadding: [24, 24]
-      });
+      L.circleMarker([location.lat, location.lng], {
+        className: "location-dot",
+        radius: 7,
+        color: "#fffefa",
+        weight: 2,
+        fillColor: "#58705e",
+        fillOpacity: 1,
+        interactive: false
+      }).addTo(leafletMap);
 
       var resizeTimer = null;
       window.addEventListener("resize", function () {
@@ -741,9 +601,8 @@
 
       showMapFallback(
         "地图组件没有加载出来",
-        "页面其他内容不受影响。大致位置已显示在下方，你仍然可以查看。",
-        false,
-        "地图不可用"
+        "页面其他内容不受影响。地图暂时不可用。",
+        false
       );
     }
   }
@@ -767,9 +626,8 @@
     if (locationState === "error") {
       showMapFallback(
         "暂时无法获取位置",
-        "IP 定位服务没有响应。页面其他内容不受影响，可以稍后重试。",
-        true,
-        "定位失败"
+        "定位服务没有响应。页面其他内容不受影响，可以稍后重试。",
+        true
       );
       return;
     }
@@ -782,15 +640,10 @@
     locationState = "loading";
     showMapLoading();
 
-    if (mapReadout) {
-      mapReadout.textContent = "正在获取 IP…";
-    }
-
     getVisitorLocation()
       .then(function (location) {
         visitorLocation = location;
         locationState = "ready";
-        updateVisitorLocation(location);
 
         if (currentViewId === "map") {
           initializeVisitorMap(location);
@@ -806,9 +659,8 @@
         if (currentViewId === "map") {
           showMapFallback(
             "暂时无法获取位置",
-            "IP 定位服务没有响应。页面其他内容不受影响，可以稍后重试。",
-            true,
-            "定位失败"
+            "定位服务没有响应。页面其他内容不受影响，可以稍后重试。",
+            true
           );
         }
       });
@@ -844,6 +696,52 @@
   if (tileRetry) {
     tileRetry.addEventListener("click", function () {
       loadTiles();
+    });
+  }
+
+  /* -----------------------------------------------------------------------
+   * Message form — opens a prefilled public GitHub Issue
+   * --------------------------------------------------------------------- */
+  var messageForm = document.querySelector("[data-message-form]");
+
+  if (messageForm) {
+    var messageName = document.getElementById("message-name");
+    var messageBody = document.getElementById("message-body");
+    var messageStatus = document.querySelector("[data-message-status]");
+
+    messageForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+
+      var name = messageName ? messageName.value.trim() : "";
+      var body = messageBody ? messageBody.value.trim() : "";
+
+      if (!body) {
+        if (messageStatus) {
+          messageStatus.textContent = "先写一点内容吧。";
+        }
+        if (messageBody) {
+          messageBody.focus();
+        }
+        return;
+      }
+
+      var title = name ? "留言 · " + name : "一条留言";
+      var issueBody =
+        body + "\n\n---\n来自 AnythingBecomeZelo 的主页留言。";
+      var url =
+        "https://github.com/Megumiar/megumiar.github.io/issues/new" +
+        "?title=" +
+        encodeURIComponent(title) +
+        "&body=" +
+        encodeURIComponent(issueBody);
+
+      var opened = window.open(url, "_blank", "noopener,noreferrer");
+
+      if (messageStatus) {
+        messageStatus.textContent = opened
+          ? "已在新标签页打开 GitHub，确认后即可发布。"
+          : "浏览器拦截了新窗口，请允许弹窗后再试。";
+      }
     });
   }
 

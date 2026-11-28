@@ -10,7 +10,7 @@
   <title>AnythingBecomeZelo's Room — a small corner on the internet</title>
   <meta
     name="description"
-    content="AnythingBecomeZelo 的个人主页：关于、喜欢的东西、灵感、书单、访问者地图、近况与联系方式。一个安静的小小互联网角落。"
+    content="AnythingBecomeZelo 的个人主页：灵感、书单、来访地图、联系方式与关于。一个安静的小小互联网角落。"
   />
   <meta name="author" content="AnythingBecomeZelo" />
   <meta name="robots" content="index, follow" />
@@ -21,7 +21,7 @@
   <meta property="og:title" content="AnythingBecomeZelo's Room — a small corner on the internet" />
   <meta
     property="og:description"
-    content="关于、喜欢的东西、灵感、书单、访问者地图、近况与联系方式。一个安静的小小互联网角落。"
+    content="灵感、书单、来访地图、联系方式与关于。一个安静的小小互联网角落。"
   />
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="AnythingBecomeZelo's Room" />
@@ -70,13 +70,11 @@
 
       <ul class="nav-list">
         <li><a href="#home" class="active" aria-current="page" data-view-link>Home</a></li>
-        <li><a href="#about" data-view-link>About</a></li>
-        <li><a href="#favorites" data-view-link>Favorites</a></li>
         <li><a href="#inspiration" data-view-link>Inspiration</a></li>
         <li><a href="#booklist" data-view-link>Booklist</a></li>
         <li><a href="#map" data-view-link>Map</a></li>
-        <li><a href="#now" data-view-link>Now</a></li>
         <li><a href="#contact" data-view-link>Contact</a></li>
+        <li><a href="#about" data-view-link>About</a></li>
       </ul>
     </nav>
 
@@ -132,86 +130,11 @@
 
     <section
       class="section view"
-      id="about"
-      aria-labelledby="about-title"
-      data-view-title="About"
-    >
-      <p class="section-label">01 / About</p>
-
-      <h2 id="about-title">关于我</h2>
-
-      <p>
-        嗨，我是 AnythingBecomeZelo。这是我的个人小屋，不一定总是井井有条，
-        但会慢慢放下一些我觉得有趣的东西。
-      </p>
-
-      <p class="section-followup">
-        这里不急着填满。比起一份完整的自我介绍，我更想把它养成一个可以停下来的地方。
-      </p>
-
-      <!-- 占位：把下面这句话换成你喜欢的一句话；不需要时也可以删除整个 .quote 区块。 -->
-      <div class="quote">
-        <p>“在这里写一句你喜欢的话。”</p>
-        <span class="quote-note">占位文字 · 可在 index.html 中替换或删除</span>
-      </div>
-    </section>
-
-    <section
-      class="section view"
-      id="favorites"
-      aria-labelledby="favorites-title"
-      data-view-title="Favorites"
-    >
-      <p class="section-label">02 / Favorites</p>
-
-      <h2 id="favorites-title">喜欢的东西</h2>
-
-      <div class="plain-list">
-        <div class="plain-item">
-          <h3>喜欢的作品 <span class="pending-text">待填写</span></h3>
-          <p>
-            这里还空着。可以放喜欢的书、电影、动画，或任何反复想起的作品。
-          </p>
-        </div>
-
-        <div class="plain-item">
-          <h3>喜欢的游戏或音乐 <span class="pending-text">待填写</span></h3>
-          <p>
-            这里也先留白。适合写常听的音乐，或一玩再玩的游戏。
-          </p>
-        </div>
-
-        <div class="plain-item">
-          <h3>最近的状态</h3>
-          <p>
-            在学习，也在尝试把自己的想法做成一个个小网页。
-          </p>
-        </div>
-
-        <div class="plain-item">
-          <h3>一些关键词</h3>
-          <p>
-            curious · quiet · wandering
-          </p>
-        </div>
-      </div>
-
-      <p class="plain-tags" aria-label="关键词">
-        <span>Personal Space</span>
-        <span>Notes</span>
-        <span>Maps</span>
-        <span>Life</span>
-        <span>Ideas</span>
-      </p>
-    </section>
-
-    <section
-      class="section view"
       id="inspiration"
       aria-labelledby="inspiration-title"
       data-view-title="Inspiration"
     >
-      <p class="section-label">03 / Inspiration</p>
+      <p class="section-label">01 / Inspiration</p>
 
       <h2 id="inspiration-title">灵感</h2>
 
@@ -243,7 +166,7 @@
       aria-labelledby="booklist-title"
       data-view-title="Booklist"
     >
-      <p class="section-label">04 / Booklist</p>
+      <p class="section-label">02 / Booklist</p>
 
       <h2 id="booklist-title">书单</h2>
 
@@ -267,13 +190,13 @@
       aria-labelledby="map-title"
       data-view-title="Map"
     >
-      <p class="section-label">05 / Map</p>
+      <p class="section-label">03 / Map</p>
 
       <h2 id="map-title">来访地图</h2>
 
       <p>
-        这里只显示一个位置：正在浏览此页面的你。
-        页面不会显示你的具体 IP，只保留由 IP 粗略推断的城市级位置。
+        这里只在地图上留下一个点。
+        不显示 IP，也不显示地点名称或坐标。
       </p>
 
       <div class="map-panel" data-map-panel>
@@ -282,7 +205,6 @@
             <span class="status-dot" aria-hidden="true"></span>
             Visitor map
           </p>
-          <p class="map-readout" data-map-readout aria-live="polite">等待定位</p>
         </div>
 
         <p class="map-help">
@@ -295,14 +217,14 @@
             id="visitor-map"
             class="map"
             role="region"
-            aria-label="访问者大致位置地图"
+            aria-label="访问者位置地图"
           ></div>
           <p class="map-loading" data-map-loading>正在获取访问者位置…</p>
 
           <div class="map-fallback" data-map-fallback hidden>
             <p class="map-fallback-title" data-map-fallback-title>暂时无法获取位置</p>
             <p data-map-fallback-text>
-              IP 定位服务没有响应。页面其他内容不受影响，可以稍后再试。
+              定位服务没有响应。页面其他内容不受影响，可以稍后再试。
             </p>
             <button class="map-retry" type="button" data-location-retry>
               重新定位
@@ -324,7 +246,7 @@
           hidden
         >
           <p data-map-notice-text>
-            地图底图暂时没有加载出来。你的位置标记仍然可用，也可以稍后重试。
+            地图底图暂时没有加载出来。位置标记仍然可用，也可以稍后重试。
           </p>
           <button class="map-retry" type="button" data-tile-retry>
             重试加载底图
@@ -332,28 +254,8 @@
         </div>
       </div>
 
-      <p class="map-location-line" data-map-location hidden>大致位置：—</p>
-
       <p class="visitor-note">
-        位置由 IP 粗略推断，通常只能到城市级；VPN、代理或移动网络都可能造成偏差。
-        查询会发送到 ipinfo.io（失败时尝试 freeipapi.com 与 ip.sb）。
-        页面不会显示、也不会保存你的具体 IP，不做访问统计。
-      </p>
-    </section>
-
-    <section
-      class="section view"
-      id="now"
-      aria-labelledby="now-title"
-      data-view-title="Now"
-    >
-      <p class="section-label">06 / Now</p>
-
-      <h2 id="now-title">现在在做什么</h2>
-
-      <p>
-        正在搭建自己的个人网站，整理过去的一些想法，
-        也在慢慢探索未来想要学习和完成的事情。
+        定位在打开本栏时由浏览器发起，页面不保存 IP，也不显示地点文字。
       </p>
     </section>
 
@@ -363,13 +265,13 @@
       aria-labelledby="contact-title"
       data-view-title="Contact"
     >
-      <p class="section-label">07 / Contact</p>
+      <p class="section-label">04 / Contact</p>
 
       <h2 id="contact-title">找到我</h2>
 
       <p>
         如果你想和我交流，可以先在 GitHub 找到我。
-        邮箱地址还在整理中，这里先保留一个清楚的占位。
+        也可以直接在下面留一句话。
       </p>
 
       <div class="contact-list">
@@ -391,6 +293,100 @@
         >
           Email <span class="pending-label">（待填写）</span>
         </span>
+      </div>
+
+      <div class="message-block">
+        <h3>留言</h3>
+        <p class="message-intro">
+          写完后会打开 GitHub Issue，确认后留言会公开显示在仓库的 Issues 里。
+          需要 GitHub 账号。
+        </p>
+
+        <form
+          class="message-form"
+          data-message-form
+          action="https://github.com/Megumiar/megumiar.github.io/issues/new"
+          method="get"
+          target="_blank"
+        >
+          <div class="form-field">
+            <label for="message-name">称呼 <span>可选</span></label>
+            <input
+              id="message-name"
+              name="name"
+              type="text"
+              maxlength="40"
+              autocomplete="nickname"
+              placeholder="怎么称呼你？"
+            />
+          </div>
+
+          <div class="form-field">
+            <label for="message-body">留言</label>
+            <textarea
+              id="message-body"
+              name="message"
+              rows="5"
+              maxlength="1200"
+              required
+              placeholder="写点什么…"
+            ></textarea>
+          </div>
+
+          <button class="message-submit" type="submit">
+            打开 GitHub 留言 <span aria-hidden="true">↗</span>
+          </button>
+
+          <p class="form-note">
+            留言内容会出现在公开的 GitHub Issue 中；页面不会记录 IP。
+          </p>
+          <p class="form-status" data-message-status role="status" aria-live="polite"></p>
+        </form>
+
+        <noscript>
+          <p class="form-note">
+            留言表单需要 JavaScript 来生成内容。也可以直接
+            <a
+              href="https://github.com/Megumiar/megumiar.github.io/issues/new"
+              target="_blank"
+              rel="noopener noreferrer"
+            >新建一个 Issue</a>。
+          </p>
+        </noscript>
+      </div>
+    </section>
+
+    <section
+      class="section view"
+      id="about"
+      aria-labelledby="about-title"
+      data-view-title="About"
+    >
+      <p class="section-label">05 / About</p>
+
+      <h2 id="about-title">关于我</h2>
+
+      <div class="plain-list">
+        <div class="plain-item">
+          <h3>嗨，我是 AnythingBecomeZelo</h3>
+          <p>
+            这是我的个人小屋，不一定总是井井有条，
+            但会慢慢放下一些我觉得有趣的东西。
+          </p>
+        </div>
+
+        <div class="plain-item">
+          <h3>这个小屋</h3>
+          <p>
+            这里不急着填满。比起一份完整的自我介绍，
+            我更想把它养成一个可以停下来的地方。
+          </p>
+        </div>
+
+        <div class="plain-item">
+          <h3>一句话 <span class="pending-text">待填写</span></h3>
+          <p>在这里写一句你喜欢的话。</p>
+        </div>
       </div>
     </section>
 
