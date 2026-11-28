@@ -1,8 +1,8 @@
 /*
- * Anything Become Zelo's Room — page interactions
+ * AnythingBecomeZelo's Room — page interactions
  * - one-view-at-a-time navigation with browser history
  * - responsive menu
- * - lazy visitor-IP map
+ * - lazy visitor-location map
  * - avatar fallback
  *
  * No framework and no build step.
@@ -10,7 +10,7 @@
 (function () {
   "use strict";
 
-  var DISPLAY_NAME = "Anything Become Zelo";
+  var DISPLAY_NAME = "AnythingBecomeZelo";
 
   /* -----------------------------------------------------------------------
    * Avatar fallback
@@ -222,7 +222,7 @@
   });
 
   /* -----------------------------------------------------------------------
-   * Visitor IP map
+   * Visitor location map
    * --------------------------------------------------------------------- */
   var mapElement = document.getElementById("visitor-map");
   var mapLoading = document.querySelector("[data-map-loading]");
@@ -232,10 +232,7 @@
   var mapNotice = document.querySelector("[data-map-notice]");
   var mapNoticeText = document.querySelector("[data-map-notice-text]");
   var mapReadout = document.querySelector("[data-map-readout]");
-  var visitorInfo = document.querySelector("[data-visitor-info]");
-  var visitorIp = document.querySelector("[data-visitor-ip]");
-  var visitorPlace = document.querySelector("[data-visitor-place]");
-  var visitorCoords = document.querySelector("[data-visitor-coords]");
+  var visitorLocationLine = document.querySelector("[data-map-location]");
   var locationRetry = document.querySelector("[data-location-retry]");
   var tileRetry = document.querySelector("[data-tile-retry]");
 
@@ -273,21 +270,6 @@
     return code.toUpperCase();
   }
 
-  function formatCoordinates(lat, lng) {
-    var latDirection = lat >= 0 ? "N" : "S";
-    var lngDirection = lng >= 0 ? "E" : "W";
-
-    return (
-      Math.abs(lat).toFixed(4) +
-      "° " +
-      latDirection +
-      " · " +
-      Math.abs(lng).toFixed(4) +
-      "° " +
-      lngDirection
-    );
-  }
-
   function normalizeLocation(ip, lat, lng, city, region, countryCode, countryName) {
     var numericLat = Number(lat);
     var numericLng = Number(lng);
@@ -321,7 +303,6 @@
     }
 
     return {
-      ip: String(ip),
       lat: numericLat,
       lng: numericLng,
       city: city ? String(city) : "",
@@ -409,7 +390,7 @@
 
     function tryNext() {
       if (index >= providers.length) {
-        return Promise.reject(new Error("All IP location providers failed"));
+        return Promise.reject(new Error("All location providers failed"));
       }
 
       var provider = providers[index];
@@ -433,21 +414,10 @@
     return tryNext();
   }
 
-  function updateVisitorInfo(location) {
-    if (visitorIp) {
-      visitorIp.textContent = location.ip;
-    }
-
-    if (visitorPlace) {
-      visitorPlace.textContent = location.label;
-    }
-
-    if (visitorCoords) {
-      visitorCoords.textContent = formatCoordinates(location.lat, location.lng);
-    }
-
-    if (visitorInfo) {
-      visitorInfo.hidden = false;
+  function updateVisitorLocation(location) {
+    if (visitorLocationLine) {
+      visitorLocationLine.textContent = "大致位置：" + location.label;
+      visitorLocationLine.hidden = false;
     }
   }
 
@@ -535,8 +505,6 @@
     var eyebrow = document.createElement("p");
     var title = document.createElement("h3");
     var description = document.createElement("p");
-    var ipLine = document.createElement("p");
-    var coordinates = document.createElement("p");
 
     article.className = "place-popup visitor-popup";
 
@@ -549,17 +517,9 @@
     description.className = "place-popup__desc";
     description.textContent = location.label;
 
-    ipLine.className = "visitor-popup__ip";
-    ipLine.textContent = "IP " + location.ip;
-
-    coordinates.className = "place-popup__coords";
-    coordinates.textContent = formatCoordinates(location.lat, location.lng);
-
     article.appendChild(eyebrow);
     article.appendChild(title);
     article.appendChild(description);
-    article.appendChild(ipLine);
-    article.appendChild(coordinates);
 
     return article;
   }
@@ -644,7 +604,7 @@
     if (!window.L || typeof window.L.map !== "function") {
       showMapFallback(
         "地图组件没有加载出来",
-        "页面其他内容不受影响。IP 信息已显示在下方，你仍然可以查看。",
+        "页面其他内容不受影响。大致位置已显示在下方，你仍然可以查看。",
         false,
         "地图不可用"
       );
@@ -658,7 +618,7 @@
       showMapLoading();
 
       if (mapReadout) {
-        mapReadout.textContent = location.ip;
+        mapReadout.textContent = location.label;
       }
 
       leafletMap = L.map(mapElement, {
@@ -676,7 +636,7 @@
       mapElement.setAttribute("tabindex", "0");
       mapElement.setAttribute(
         "aria-label",
-        "访问者 IP 大致位置地图。可使用加号、减号按钮或双指缩放。"
+        "访问者大致位置地图。可使用加号、减号按钮或双指缩放。"
       );
       mapElement.setAttribute("aria-busy", "true");
 
@@ -731,7 +691,7 @@
       marker.addTo(leafletMap);
 
       var tooltip = document.createElement("span");
-      tooltip.textContent = "IP " + location.ip;
+      tooltip.textContent = "你在这附近";
 
       marker.bindTooltip(tooltip, {
         permanent: true,
@@ -781,7 +741,7 @@
 
       showMapFallback(
         "地图组件没有加载出来",
-        "页面其他内容不受影响。IP 信息已显示在下方，你仍然可以查看。",
+        "页面其他内容不受影响。大致位置已显示在下方，你仍然可以查看。",
         false,
         "地图不可用"
       );
@@ -830,7 +790,7 @@
       .then(function (location) {
         visitorLocation = location;
         locationState = "ready";
-        updateVisitorInfo(location);
+        updateVisitorLocation(location);
 
         if (currentViewId === "map") {
           initializeVisitorMap(location);

@@ -1,4 +1,4 @@
-# Anything Become Zelo's Room
+# AnythingBecomeZelo's Room
 
 一个安静、轻量的个人主页：暖白底色、鼠尾草绿点缀、左侧导航、衬线标题与圆形头像。栏目打开方式类似 shiro.la，点击左侧导航切换内容，而不是沿着一个长页面一直向下滚。
 
@@ -12,7 +12,7 @@
 | --- | --- |
 | `index.html` | 页面内容、栏目结构、SEO 与可访问性标记 |
 | `assets/css/style.css` | 全站样式、视图切换动画、响应式菜单与地图外观 |
-| `assets/js/main.js` | 栏目切换、浏览器历史、移动端菜单、访问者 IP 地图、头像降级 |
+| `assets/js/main.js` | 栏目切换、浏览器历史、移动端菜单、访问者位置地图、头像降级 |
 | `assets/vendor/leaflet/` | 本地 Leaflet 1.9.4（含 BSD-2-Clause 许可证） |
 | `avatar.jpg` | 占位头像，替换同名文件即可 |
 | `favicon.svg` | 站点图标 |
@@ -59,15 +59,15 @@ http://localhost:8000
 
 目前这两页是明确的空状态占位，没有编造作品或书单。
 
-- 灵感：在 `index.html` 中搜索 `03 / Inspiration`，替换 `.empty-collection` 里的说明和标签。
-- 书单：搜索 `04 / Booklist`，按同样方式替换空状态即可。未来可以按「想读 / 在读 / 读完」添加自己的记录。
+- 灵感：在 `index.html` 中搜索 `03 / Inspiration`，替换 `.plain-note` 里的说明和标签。
+- 书单：搜索 `04 / Booklist`，按同样方式替换占位文字即可。未来可以按「想读 / 在读 / 读完」添加自己的记录。
 
 ### 3. 修改占位文字
 
 `index.html` 中搜索 `占位` 或 `待填写`：
 
 - About 区域的引言是明确占位，可替换或删除。
-- Favorites 的两张卡片保留了中性占位文案。
+- Favorites 的文本条目保留了中性占位文案。
 - Contact 区的 Email 目前是**不可点击的占位**。有真实邮箱后，把该 `span` 换成：
 
 ```html
@@ -79,12 +79,12 @@ GitHub 链接保留为 `https://github.com/Megumiar`，并带有 `target="_blank
 ## 来访地图与隐私
 
 - 地图只在打开 **Map** 栏目时初始化；停留在首页或其他栏目时不会请求 IP 定位。
-- 地图显示一个标记：当前访问者的 IP 及由 IP 粗略推断的城市级位置。
+- 地图只显示一个标记：由 IP 粗略推断的城市级位置。**页面不会显示具体 IP 地址。**
 - IP 定位按顺序尝试以下无需密钥的公共服务：
   1. `https://ipinfo.io/json`
   2. `https://freeipapi.com/api/json`
   3. `https://api.ip.sb/geoip`
-- 查询请求由访问者浏览器直接发往上述服务，页面本身不保存 IP，也不接入访问统计。
+- 查询请求由访问者浏览器直接发往上述服务，页面本身不显示、不保存具体 IP，也不接入访问统计。
 - 由于使用的是 IP 定位，结果通常只能到城市级；VPN、代理、移动网络或服务限流都会造成偏差或失败。
 - 失败时不会影响其他栏目，会显示「暂时无法获取位置」和「重新定位」按钮。
 - 地图底图使用 OpenStreetMap 公共瓦片；如果瓦片失败，会显示提示和「重试加载底图」按钮。
@@ -108,5 +108,5 @@ OpenStreetMap 公共瓦片适合个人低流量站点。如果未来访问量较
 
 - 字体从 Google Fonts 加载 DM Serif Display、Noto Sans SC、Noto Serif SC；加载失败会回退到系统衬线/无衬线字体，不影响阅读。
 - 页面无框架、无追踪脚本、无密钥，适合静态托管。
-- 显示名称写作 **Anything Become Zelo**，避免长名字挤在一起；GitHub 账号仍是 `Megumiar`。
+- 显示名称写作 **AnythingBecomeZelo**，首页为单行，左侧为紧凑字标；GitHub 账号仍是 `Megumiar`。
 - 所有栏目和占位文案都可直接搜索替换，避免误把示例当成真实个人经历。
